@@ -140,3 +140,17 @@ func TestTreeLastIndexSep(t *testing.T) {
 func TestCleanpath(t *testing.T) {
 	t.Skip("TODO(rjeczalik)")
 }
+
+func TestIsVolumeName(t *testing.T) {
+	cases := map[string]bool{
+		`\\?\Volume{7b133752-0433-4f10-b734-9adda37c70e2}\`:  true,
+		`\\?\volume{7b133752-0433-4f10-b734-9adda37c70e2}\a`: true,
+		`R:\repos\wt1`: false,
+		`/private/tmp`: false,
+	}
+	for path, want := range cases {
+		if got := isVolumeName(path); got != want {
+			t.Errorf("isVolumeName(%q) = %v, want %v", path, got, want)
+		}
+	}
+}
