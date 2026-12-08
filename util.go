@@ -87,6 +87,11 @@ func canonical(p string) (string, error) {
 			if err != nil {
 				return "", err
 			}
+			// A Windows volume mount point links to the name of the volume, \\?\Volume{...}\. A watch on that
+			// name gets no events, and Windows follows the mount point by itself, so keep the mount point.
+			if isVolumeName(s) {
+				continue
+			}
 			if filepath.IsAbs(s) {
 				p = "/" + s + p[i:]
 			} else {
@@ -96,6 +101,10 @@ func canonical(p string) (string, error) {
 		}
 	}
 	return filepath.Clean(p), nil
+}
+
+func isVolumeName(path string) bool {
+	return strings.HasPrefix(strings.ToLower(path), `\\?\volume{`)
 }
 
 func joinevents(events []Event) (e Event) {
