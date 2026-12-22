@@ -27,11 +27,13 @@ type DoNotWatchFn func(string) bool
 // argument.
 //
 // File or directory given by the path must exist, otherwise Watch will fail
-// with non-nil error. Notify resolves, for its internal purpose, any symlinks
-// the provided path may contain, so it may fail if the symlinks form a cycle.
-// It does so, since not all watcher implementations treat passed paths as-is.
-// E.g. FSEvents reports a real path for every event, setting a watchpoint
-// on /tmp will report events with paths rooted at /private/tmp etc.
+// with non-nil error. Except on Windows, Notify resolves, for its internal
+// purpose, any symlinks the provided path may contain, so it may fail if the
+// symlinks form a cycle. It does so, since not all watcher implementations
+// treat passed paths as-is. E.g. FSEvents reports a real path for every event,
+// setting a watchpoint on /tmp will report events with paths rooted at
+// /private/tmp etc. On Windows the path is kept as given, links and volume
+// mount points included.
 //
 // The c almost always is a buffered channel. Watch will not block sending to c
 // - the caller must ensure that c has sufficient buffer space to keep up with
